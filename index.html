@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>心事花园 · 你的自留地</title>
+<meta name="description" content="你记录的每一天，都会长成一朵花。">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page-grain" aria-hidden="true"></div>
+
+<div class="sync-warn hidden" id="syncWarn" role="status">
+  <span class="sync-warn-ico" aria-hidden="true">⚠️</span>
+  <span class="sync-warn-text"><b>还没连上 D 盘自动保存</b>：现在写的记录只暂存在这个浏览器里，换个入口打开就可能看不到。双击 D 盘「启动心事花园.bat」即可恢复，连上后会自动补传。</span>
+  <button class="sync-warn-btn" id="syncRetry" type="button">重试连接</button>
+  <button class="sync-warn-btn ghost" id="syncBackup" type="button">导出备份</button>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">🌷</div>
+    <div>
+      <h1>「心事花园」<span class="brand-sub">— 你的自留地</span></h1>
+      <p class="brand-tagline">核心创意：你记录的每一天，都会长成一朵花。</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="today-label" id="todayLabel"></span>
+    <span class="mood-indicator" id="moodIndicator"><i></i> 当前色调 · 晴</span>
+    <button class="ghost-btn" id="openGreenhouse" type="button"><span aria-hidden="true">✿</span> 时光温室</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="garden-panel" aria-label="我的花园">
+    <div class="garden-head">
+      <div>
+        <h2>我的花园 <span class="count-pill" id="gardenCount">0 朵花</span></h2>
+        <p class="garden-sub">花的颜色由心情决定，形状由文字长度决定，没有两天开出同样的花</p>
+      </div>
+      <div class="weather-chip" id="weatherChip"><span id="weatherIcon">☀️</span><span id="weatherText">晴</span></div>
+    </div>
+
+    <div class="sky wx-sunny" id="sky">
+      <div class="sun" aria-hidden="true"><div class="sun-core"></div><div class="sun-halo"></div></div>
+      <div class="cloud cloud-a" aria-hidden="true"></div>
+      <div class="cloud cloud-b" aria-hidden="true"></div>
+      <div class="cloud cloud-c" aria-hidden="true"></div>
+      <div class="rain-layer" id="rainLayer" aria-hidden="true"></div>
+      <div class="lightning" id="lightning" aria-hidden="true"></div>
+      <div class="bolt" id="bolt" aria-hidden="true">
+        <svg viewBox="0 0 230 300" preserveAspectRatio="xMidYMin meet">
+          <path d="M128 0 L78 118 L112 118 L56 212 L96 212 L74 300 L162 150 L120 150 L166 60 L128 60 Z" fill="#fff"/>
+          <path d="M120 150 L152 198 L140 198 L162 238" fill="none" stroke="#fff" stroke-width="4" opacity=".85"/>
+        </svg>
+      </div>
+      <div class="motes" id="motes" aria-hidden="true"></div>
+      <div class="hills" aria-hidden="true"><div class="hill hill-back"></div><div class="hill hill-front"></div></div>
+      <div class="ground" id="ground" aria-hidden="false"></div>
+      <div class="sky-caption" id="skyCaption">今天适合晒太阳</div>
+      <div class="empty-garden" id="emptyGarden">
+        <div class="empty-sprout" aria-hidden="true">🌱</div>
+        <p>花园还是空的</p>
+        <span>写下今天的一件小确幸，第一朵花就开了</span>
+      </div>
+      <div class="revive-flash" id="reviveFlash" aria-hidden="true"></div>
+    </div>
+
+    <div class="garden-foot">
+      <div class="wither-notice hidden" id="witherNotice">
+        <span class="wither-icon" aria-hidden="true">🍂</span>
+        <div class="wither-copy">
+          <strong id="witherTitle">花园有点想你了</strong>
+          <span id="witherDesc">它慢慢变灰了，但一朵也没死。写一句「我回来了」，整个花园会重新亮起来。</span>
+        </div>
+        <button class="soft-btn" id="backBtn" type="button">写一句「我回来了」</button>
+      </div>
+      <div class="foot-row">
+        <p class="garden-tip" id="gardenTip">☀️ 晴天小花会轻轻摇晃，雨天它们会低头躲一躲。</p>
+        <div class="demo-tools">
+          <button class="text-btn" id="demoBtn" type="button">撒几颗回忆种子</button>
+          <span class="dot-sep">·</span>
+          <button class="text-btn" id="witherDemoBtn" type="button">预览枯萎</button>
+          <span class="dot-sep">·</span>
+          <button class="text-btn" id="clearBtn" type="button">清空花园</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <section class="card water-card">
+      <div class="card-head">
+        <h2>今日浇灌</h2><span class="card-badge" id="waterBadge">待浇灌</span>
+      </div>
+      <p class="sub">写下一件今天的小确幸，哪怕只是「奶茶三分糖刚刚好」。</p>
+      <div class="mood-label">今天的心情天气<em>选心情，换配色，也换一首属于它的歌</em></div>
+      <div class="mood-row" id="moodRow" role="radiogroup" aria-label="今天的心情天气">
+        <button class="mood" data-mood="sunny" role="radio" aria-checked="true" type="button"><span>☀️</span>晴</button>
+        <button class="mood" data-mood="cloudy" role="radio" aria-checked="false" type="button"><span>☁️</span>多云</button>
+        <button class="mood" data-mood="rain" role="radio" aria-checked="false" type="button"><span>🌧️</span>小雨</button>
+        <button class="mood" data-mood="storm" role="radio" aria-checked="false" type="button"><span>⛈️</span>雷阵雨</button>
+      </div>
+      <textarea id="entryText" maxlength="140" rows="4" placeholder="今天有什么值得开心的一瞬间？&#10;哪怕很小很小也可以……"></textarea>
+      <div class="input-foot"><span id="charCount">0 / 140</span><span id="shapeHint">形状由文字长度决定</span></div>
+      <button class="primary-btn" id="plantBtn" type="button">种下今天这朵花 <span aria-hidden="true">↗</span></button>
+      <div class="today-flowers hidden" id="todayFlowers"></div>
+      <p class="tiny" id="todayStatus"></p>
+    </section>
+
+    <section class="card journal-card">
+      <div class="card-head"><h2>浇灌手账</h2><span class="journal-hint">点一朵，读回那天</span></div>
+      <div class="journal-list" id="journalList"></div>
+    </section>
+  </aside>
+</main>
+
+<section class="bottle-bay" id="bottleBay" aria-label="心事漂流瓶">
+  <div class="bay-head">
+    <div>
+      <h2>心事漂流瓶 <span class="bay-count" id="bottleCount">今天漂来 0 只</span></h2>
+      <p>读一读你今天写下的话，再回一句安慰或鼓励 · 每天随机漂来几只，点开就能读</p>
+    </div>
+    <div class="bay-acts">
+      <span class="bay-tag">✦ 今日限定</span>
+      <button class="soft-btn" id="bottleMore" type="button">再漂来一只 ↘</button>
+    </div>
+  </div>
+  <div class="bay-water" id="bayWater">
+    <div class="bay-glow" aria-hidden="true"></div>
+    <div class="wave wave-1" aria-hidden="true"></div>
+    <div class="wave wave-2" aria-hidden="true"></div>
+    <div class="wave wave-3" aria-hidden="true"></div>
+    <div class="bottle-layer" id="bottleLayer"></div>
+    <div class="bay-empty hidden" id="bottleEmpty">水面很安静，写下今天的一句，瓶子就会带着话漂回来。</div>
+  </div>
+  <div class="bottle-letter hidden" id="bottleLetter">
+    <div class="letter-top"><span id="letterTag">给你的话</span><button id="letterClose" type="button" aria-label="收起">×</button></div>
+    <p class="letter-quote" id="letterQuote"></p>
+    <p class="letter-text" id="letterText"></p>
+    <div class="letter-foot">
+      <span id="letterFrom"></span>
+      <span class="letter-acts">
+        <button class="text-btn" id="letterCopy" type="button">留住这句 ✦</button>
+        <button class="soft-btn" id="letterWrite" type="button">去写一朵花 ↗</button>
+      </span>
+    </div>
+  </div>
+  <p class="bay-foot" id="bayFoot">瓶子只装今天的心事，明天会换上新的一批。</p>
+</section>
+
+<section class="discover" aria-label="花园拾光">
+  <div class="discover-head">
+    <div><h2>花园拾光</h2><p>除了一天天开花，这里也替你留了一些可以慢慢翻的东西</p></div>
+    <span class="discover-tag">✿ 随记录一起生长</span>
+  </div>
+  <div class="discover-grid">
+    <section class="card disc-card">
+      <div class="card-head"><h2>今日一问</h2><span class="disc-hint">不知道写什么的时候</span></div>
+      <p class="prompt-q" id="promptQ">今天有什么，让你不自觉地慢下来了？</p>
+      <div class="prompt-acts">
+        <button class="soft-btn" id="promptShuffle" type="button">换一个 ↻</button>
+        <button class="text-btn" id="promptUse" type="button">写进今天的花里 ↗</button>
+      </div>
+      <p class="disc-note">问题只是引子，写什么都可以；长短会决定花形。</p>
+    </section>
+
+    <section class="card disc-card">
+      <div class="card-head"><h2>这一周的天气</h2><span class="disc-hint">最近 7 天</span></div>
+      <div class="week-strip" id="weekStrip"></div>
+      <p class="week-summary" id="weekSummary"></p>
+      <div class="week-stats" id="weekStats"></div>
+    </section>
+
+    <section class="card disc-card">
+      <div class="card-head"><h2>花朵图鉴</h2><span class="disc-hint" id="atlasProgress">已解锁 0 / 8</span></div>
+      <div class="atlas-group"><span class="atlas-label">花形 · 由文字长度决定</span><div class="atlas-row" id="atlasShapes"></div></div>
+      <div class="atlas-group"><span class="atlas-label">花色 · 由心情决定</span><div class="atlas-row" id="atlasColors"></div></div>
+      <p class="disc-note" id="atlasNote">每解锁一种，就多见过一次自己的样子。</p>
+    </section>
+  </div>
+</section>
+
+<footer class="site-foot">
+  <span>它不是效率工具，是「自我关怀」的仪式。一年后你拥有的不是待办清单，而是一座只属于你的花园。</span>
+  <span class="foot-tools">
+    <span class="save-chip" id="saveChip"><i></i> 正在检查自动保存…</span>
+    <button class="foot-btn" id="autoSyncBtn" type="button">连接 D 盘</button>
+    <button class="foot-btn" id="backupBtn" type="button">导出备份</button>
+    <button class="foot-btn" id="importBtn" type="button">导入备份</button>
+    <span class="foot-tech">记录会自动存到 D 盘「人工智能基础与应用」，下次打开自动读回</span>
+  </span>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+</footer>
+
+<button class="bell" id="bellBtn" type="button" aria-label="emo 急救：摇一摇小铃铛" title="难过的时候摇一下">
+  <span class="bell-icon" aria-hidden="true">🔔</span>
+  <span class="bell-ring" aria-hidden="true"></span>
+</button>
+
+<div class="bgm-dock" id="bgmDock">
+  <button class="bgm-toggle" id="bgmToggle" type="button" aria-label="播放或暂停背景音乐" title="播放 / 暂停背景音乐"><span id="bgmIcon">♫</span></button>
+  <div class="bgm-meta">
+    <div class="bgm-title" id="bgmTitle">♫ 書店ガール (Positive ver.)</div>
+    <input type="range" id="bgmVolume" min="0" max="100" value="45" aria-label="背景音乐音量">
+    <div class="bgm-source" id="bgmSource">横山克 · 晴天 · 点 ♫ 播放</div>
+  </div>
+  <button class="bgm-file" id="bgmListBtn" type="button" title="花园点唱机 · 四首心情曲目" aria-label="花园点唱机">♬</button>
+  <button class="bgm-file hidden" id="bgmReset" type="button" title="回到心情曲库">⟳</button>
+  <button class="bgm-file" id="bgmFileBtn" type="button" title="临时换成本机里的音乐文件">＋</button>
+  <input type="file" id="bgmFile" accept="audio/*" hidden>
+</div>
+
+<div class="jukebox hidden" id="jukebox" role="dialog" aria-label="花园点唱机">
+  <div class="juke-head"><span>🎼 花园点唱机 <em>四首心情曲目</em></span><button id="jukeClose" type="button" aria-label="收起">×</button></div>
+  <p class="juke-sub">点一行立刻试听，整座花园也会换上对应的天气、颜色与花。</p>
+  <div class="juke-list" id="jukeList"></div>
+  <div class="juke-foot" id="jukeFoot">四首歌分别放在 audio/ 下，点心情即换曲；点 ＋ 可临时换成本机音乐</div>
+</div>
+
+<div class="comfort-card hidden" id="comfortCard" role="status">
+  <div class="comfort-top"><span>🕯️ 给你的一句话</span><button id="comfortClose" type="button" aria-label="收起">×</button></div>
+  <p id="comfortText"></p>
+  <div class="comfort-foot"><span>慢慢来，不用立刻变好</span><button id="comfortAnother" type="button">再听一句 ⟳</button></div>
+</div>
+
+<div class="petal-layer" id="petalLayer" aria-hidden="true"></div>
+<div class="toast hidden" id="toast" role="status"></div>
+
+<div class="modal hidden" id="greenhouse">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="时光温室">
+    <div class="modal-head">
+      <div><h2>时光温室 <span>✿</span></h2><p>月底回看，这个月的花会扎成一束「月度花束」，可以导出成图片存下来。</p></div>
+      <button class="close-btn" data-close type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="gh-toolbar">
+      <div class="month-nav"><button id="prevMonth" type="button" aria-label="上个月">‹</button><strong id="monthLabel"></strong><button id="nextMonth" type="button" aria-label="下个月">›</button></div>
+      <button class="primary-btn small" id="exportBtn" type="button">导出这束花 ↓</button>
+    </div>
+    <div class="gh-body">
+      <div class="bouquet-wrap"><canvas id="bouquetCanvas" width="760" height="940"></canvas></div>
+      <div class="gh-side">
+        <div class="gh-stats" id="ghStats"></div>
+        <h3>这个月的每一天</h3>
+        <div class="gh-days" id="ghDays"></div>
+        <div class="gh-note" id="ghNote"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
