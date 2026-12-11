@@ -522,3 +522,8 @@ body.sync-offline{padding-top:44px}
 @keyframes warn-pulse{50%{opacity:.3;transform:scale(.7)}}
 @media(max-width:720px){body.sync-offline{padding-top:72px}.sync-warn{font-size:11px;padding:7px 12px;gap:7px}.sync-warn-text{flex-basis:100%;order:2}.sync-warn-btn{order:3}}
 @media(prefers-reduced-motion:reduce){.save-chip.warn i{animation:none}}
+/* ── GitHub 仓库跳转按钮（期末展区要求） ── */
+.repo-btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:9px 16px;color:var(--ink);font-size:13.5px;font-weight:600;box-shadow:var(--shadow-soft);transition:border-color .2s,color .2s,transform .2s,box-shadow .2s}
+.repo-btn span{font-size:15px;font-weight:400;color:var(--muted);line-height:1}
+.repo-btn:hover{border-color:var(--pink);color:var(--accent-deep);transform:translateY(-2px);box-shadow:0 8px 20px var(--btn-shadow)}
+.repo-btn:hover span{color:var(--pink)}
